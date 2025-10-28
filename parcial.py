@@ -211,6 +211,43 @@ def estadisticas():
         cliente = next(c for c in clientes if c["id"] == cid)
         print(f"- {cliente['nombre']}: {cant} compras")
 
+def expotar_datos():
+    """
+    Exporta una lista de listas a un archivo CSV.
+    """
+    nombre_archivo =  str(datetime.date.today()) + "_forrajeria_productos.csv"
+    datos = productos
+
+    if not datos:
+        print("No hay datos para exportar.")
+        return
+
+    # Obtener los nombres de las columnas
+    encabezados = list(datos[0].keys())
+
+    try:
+        with open(nombre_archivo, "w", encoding="utf-8") as archivo:
+            # Escribir encabezados
+            archivo.write(",".join(encabezados) + "\n")
+
+            # Escribir cada fila
+            for fila in datos:
+                valores = []
+                for clave in encabezados:
+                    valor = str(fila.get(clave, ""))
+
+                    # Escapar comas o comillas si es necesario
+                    if "," in valor or '"' in valor:
+                        valor = '"' + valor.replace('"', '""') + '"'
+
+                    valores.append(valor)
+
+                archivo.write(",".join(valores) + "\n")
+
+        print(f"✅ Archivo '{nombre_archivo}' exportado correctamente.")
+
+    except Exception as e:
+        print(f"Error al exportar: {e}")
 
 # --------------------------
 # Menú principal
@@ -225,6 +262,7 @@ def menu():
         print("5. Consulta rápida de precios")
         print("6. Actualizar información de producto")
         print("7. Ver estadísticas")
+        print("8. Exportar datos a archivo Excel")
         print("0. Salir")
 
         opcion = input("Seleccione una opción: ")
@@ -243,6 +281,8 @@ def menu():
             actualizar_producto()
         elif opcion == "7":
             estadisticas()
+        elif opcion == '8':
+            expotar_datos()
         elif opcion == "0":
             print("Saliendo del sistema... ¡Hasta luego!")
             break
