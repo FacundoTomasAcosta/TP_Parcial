@@ -36,6 +36,59 @@ ventas = []
 # Funciones del programa
 # --------------------------
 
+def gestionar_productos():
+    """Permite agregar o eliminar productos del sistema"""
+    print("\n--- Gestión de Productos ---")
+    print("1. Agregar producto")
+    print("2. Eliminar producto")
+    opcion = input("Seleccione una opción: ")
+
+    # 🔹 Opción 1: Agregar un nuevo producto
+    if opcion == "1":
+        try:
+            nuevo = {}
+            nuevo["id"] = len(productos) + 1  # ID automático
+            nuevo["nombre"] = input("Nombre del producto: ")
+            nuevo["animal"] = input("Tipo de animal (perro/gato): ").lower()
+            nuevo["presentacion"] = input("Presentación (ej: 5kg, 10kg): ")
+            nuevo["precio"] = float(input("Precio de venta: "))
+            nuevo["stock"] = int(input("Stock disponible: "))
+            nuevo["vencimiento"] = input("Fecha de vencimiento (AAAA-MM-DD): ")
+            nuevo["marca"] = input("Marca o proveedor: ")
+
+            # Validaciones básicas
+            if not nuevo["nombre"] or nuevo["precio"] <= 0 or nuevo["stock"] < 0:
+                print("Error: datos inválidos.")
+                return
+
+            productos.append(nuevo)
+            print(f"Producto '{nuevo['nombre']}' agregado correctamente.")
+
+        except ValueError:
+            print("Error: formato de número incorrecto.")
+
+    # 🔹 Opción 2: Eliminar un producto existente
+    elif opcion == "2":
+        try:
+            id_prod = int(input("Ingrese ID del producto a eliminar: "))
+            producto = next((p for p in productos if p["id"] == id_prod), None)
+
+            if not producto:
+                print("Producto no encontrado.")
+                return
+
+            productos.remove(producto)
+            print(f"Producto '{producto['nombre']}' eliminado correctamente.")
+
+        except ValueError:
+            print("Error: debe ingresar un número válido.")
+        except Exception as e:
+            print("Error al eliminar producto:", e)
+
+    else:
+        print("Opción no válida.")
+
+
 def mostrar_productos_por_animal():
     """Filtra productos por tipo de animal"""
     tipo = input("Ingrese tipo de animal (perro/gato): ").lower()
@@ -262,7 +315,8 @@ def menu():
         print("5. Consulta rápida de precios")
         print("6. Actualizar información de producto")
         print("7. Ver estadísticas")
-        print("8. Exportar datos a archivo Excel")
+        print("8. Agregar o eliminar productos")
+        print("9. Exportar datos a archivo Excel")
         print("0. Salir")
 
         opcion = input("Seleccione una opción: ")
@@ -281,7 +335,9 @@ def menu():
             actualizar_producto()
         elif opcion == "7":
             estadisticas()
-        elif opcion == '8':
+        elif opcion == "8":
+            gestionar_productos()
+        elif opcion == '9':
             expotar_datos()
         elif opcion == "0":
             print("Saliendo del sistema... ¡Hasta luego!")
